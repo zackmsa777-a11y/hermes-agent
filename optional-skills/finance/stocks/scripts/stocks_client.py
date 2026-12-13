@@ -487,14 +487,14 @@ def cmd_history(symbol: str, range_: str = "1mo") -> None:
         }
         history.append(entry)
 
-    # Stats
-    valid_closes = [c["close"] for c in history if c["close"] is not None]
+    # Rounding the first close for display can turn a sub-cent price into a zero denominator.
+    valid_closes = [price for price in closes[:len(timestamps)] if price is not None]
     stats = {}
     if valid_closes:
         stats["min"] = fmt_price(min(valid_closes))
         stats["max"] = fmt_price(max(valid_closes))
         stats["avg"] = fmt_price(sum(valid_closes) / len(valid_closes))
-        if len(valid_closes) >= 2:
+        if len(valid_closes) >= 2 and valid_closes[0] != 0:
             total_return = ((valid_closes[-1] - valid_closes[0]) / valid_closes[0]) * 100
             stats["total_return_pct"] = fmt_pct(total_return)
         else:
